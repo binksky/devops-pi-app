@@ -1,0 +1,26 @@
+groups:
+  - name: devops-pi
+    rules:
+      - alert: ApplicationDown
+        expr: probe_success{job="app-health"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "L'application ne repond plus sur le port 5000"
+
+      - alert: PiTropChaud
+        expr: max(node_hwmon_temp_celsius) > 70
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Le processeur du Pi depasse 70 degres"
+
+      - alert: MemoirePresquePleine
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Il reste moins de 10 % de RAM libre"
