@@ -1,20 +1,25 @@
 import os
 import platform
+
 from flask import Flask, jsonify
 from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
 
 app = Flask(__name__)
 VERSION = os.environ.get("APP_VERSION", "dev")
+COMMIT = os.environ.get("GIT_COMMIT", "dev")
 
 REQUESTS = Counter("app_requests_total", "Requetes HTTP recues", ["endpoint"])
-INFO = Gauge("app_info", "Version deployee", ["version"])
-INFO.labels(version=VERSION).set(1)
+INFO = Gauge("app_info", "Version deployee", ["version", "commit"])
+INFO.labels(version=VERSION, commit=COMMIT).set(1)
 
 
 @app.route("/")
 def index():
     REQUESTS.labels(endpoint="/").inc()
-    return f"<h1>DevOps sur Raspberry Pi - mis a jour automatiquement</h1><p>Version {VERSION} sur {platform.machine()}</p>"
+    return (
+        "<h1>DevOps sur Raspberry Pi - mis a jour automatiquement</h1>"
+        f"<p>Version {VERSION} sur {platform.machine()}</p>"
+    )
 
 
 @app.route("/health")
@@ -26,7 +31,7 @@ def health():
 @app.route("/api/version")
 def version():
     REQUESTS.labels(endpoint="/api/version").inc()
-    return jsonify(version=VERSION, arch=platform.machine())
+    return jsonify(version=VERSION, commit=COMMIT, arch=platform.machine())
 
 
 @app.route("/metrics")
