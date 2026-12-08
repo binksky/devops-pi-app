@@ -1,5 +1,12 @@
 .git
-__pycache__
-*.pyc
 Jenkinsfile
 monitoring
+reports
+**/__pycache__
+**/*.pyc
+# Jamais de secrets dans l'image, quel que soit le dossier
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/id_*
