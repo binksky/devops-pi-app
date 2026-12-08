@@ -21,3 +21,12 @@ def test_health():
 def test_version():
     r = client().get("/api/version")
     assert "version" in r.get_json()
+    
+
+def test_metrics():
+    c = client()
+    c.get("/")
+    r = c.get("/metrics")
+    assert r.status_code == 200
+    assert b'app_requests_total{endpoint="/"}' in r.data
+    assert b"app_info" in r.data
