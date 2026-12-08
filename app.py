@@ -1,21 +1,34 @@
 import os
 import platform
 from flask import Flask, jsonify
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Gauge, generate_latest
 
 app = Flask(__name__)
 VERSION = os.environ.get("APP_VERSION", "dev")
 
+REQUESTS = Counter("app_requests_total", "Requetes HTTP recues", ["endpoint"])
+INFO = Gauge("app_info", "Version deployee", ["version"])
+INFO.labels(version=VERSION).set(1)
+
 
 @app.route("/")
 def index():
+    REQUESTS.labels(endpoint="/").inc()
     return f"<h1>DevOps sur Raspberry Pi - mis a jour automatiquement</h1><p>Version {VERSION} sur {platform.machine()}</p>"
 
 
 @app.route("/health")
 def health():
+    REQUESTS.labels(endpoint="/health").inc()
     return jsonify(status="ok")
 
 
 @app.route("/api/version")
 def version():
+    REQUESTS.labels(endpoint="/api/version").inc()
     return jsonify(version=VERSION, arch=platform.machine())
+
+
+@app.route("/metrics")
+def metrics():
+    return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
