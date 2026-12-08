@@ -66,6 +66,15 @@ pipeline {
         '''
       }
     }
+
+    stage('Deploy monitoring') {
+      steps {
+        sh '''
+          docker compose -p monitoring -f monitoring/docker-compose.yml up -d
+          docker kill -s HUP prometheus
+        '''
+      }
+    }
   }
 
   post {
