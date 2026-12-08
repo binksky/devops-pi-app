@@ -118,7 +118,7 @@ pipeline {
           echo "Version en place : ${PREV:-aucune}"
           echo "$PREV" > previous_image.txt
           docker rm -f app-prod || true
-          docker run -d --name app-prod --restart unless-stopped -p 5000:5000 $IMAGE:$TAG
+          docker run -d --name app-prod --restart unless-stopped -p 5000:8080 $IMAGE:$TAG
         '''
       }
     }
