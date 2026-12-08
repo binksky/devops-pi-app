@@ -8,7 +8,7 @@ VERSION = os.environ.get("APP_VERSION", "dev")
 
 @app.route("/")
 def index():
-    return f"<h1>DevOps sur Raspberry Pi</h1><p>Version {VERSION} sur {platform.machine()}</p>"
+    return f"<h1>DevOps sur Raspberry Pi - mis a jour automatiquement</h1><p>Version {VERSION} sur {platform.machine()}</p>"
 
 
 @app.route("/health")
