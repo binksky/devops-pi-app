@@ -19,9 +19,9 @@ def test_health():
 
 
 def test_version():
-    r = client().get("/api/version")
-    assert "version" in r.get_json()
-    
+    data = client().get("/api/version").get_json()
+    assert {"version", "commit", "arch"} <= data.keys()
+
 
 def test_metrics():
     c = client()
