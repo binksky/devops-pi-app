@@ -9,7 +9,7 @@ def client():
 def test_index():
     r = client().get("/")
     assert r.status_code == 200
-    assert b"Windows" in r.data
+    assert b"DevOps" in r.data
 
 
 def test_health():
