@@ -61,6 +61,27 @@ pipeline {
       }
     }
 
+    stage('Analyse SonarQube') {
+      environment {
+        SONAR_SCANNER_OPTS = '-Xmx512m'   // limite la memoire de l'analyseur
+      }
+      steps {
+        // Le rapport indique /app (chemin dans le conteneur de test) : on le remplace par le workspace
+        sh 'sed -i "s#<source>/app</source>#<source>$WORKSPACE</source>#" reports/coverage.xml'
+        withSonarQubeEnv('sonarqube') {
+          sh "${tool 'sonar-scanner'}/bin/sonar-scanner -Dsonar.projectVersion=${env.TAG}"
+        }
+      }
+    }
+
+    stage('Quality Gate') {
+      steps {
+        timeout(time: 5, unit: 'MINUTES') {
+          waitForQualityGate abortPipeline: true
+        }
+      }
+    }
+
     stage('Build image') {
       steps {
         sh 'docker build --target prod --build-arg APP_VERSION=$TAG --build-arg GIT_COMMIT=$SHORT_SHA -t $IMAGE:$TAG .'
