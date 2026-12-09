@@ -37,3 +37,11 @@ def version():
 @app.route("/metrics")
 def metrics():
     return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
+
+# DEMO Quality Gate : code volontairement mauvais (a supprimer apres)
+DB_PASSWORD = "admin123"
+
+
+@app.route("/debug")
+def debug():
+    return jsonify(password=DB_PASSWORD)
