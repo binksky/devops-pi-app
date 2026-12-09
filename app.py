@@ -37,10 +37,3 @@ def version():
 @app.route("/metrics")
 def metrics():
     return generate_latest(), 200, {"Content-Type": CONTENT_TYPE_LATEST}
-
-# DEMO Quality Gate : erreur de logique volontaire (a supprimer apres)
-def statut(code):
-    if code == code:
-        return "ok"
-    else:
-        return "ok"
